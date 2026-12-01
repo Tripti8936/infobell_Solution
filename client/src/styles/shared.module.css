@@ -1,0 +1,38 @@
+/* Shared layout rules (Tailwind combos the original repeated everywhere). Use via `composes`. */
+
+/* max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 */
+.container7xl {
+  max-width: var(--container-7xl);
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+@media (min-width: 640px) {
+  .container7xl {
+    padding-inline: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .container7xl {
+    padding-inline: 2rem;
+  }
+}
+
+/* px-4 sm:px-6 lg:px-8 (used on sections) */
+.sectionGutters {
+  padding-inline: 1rem;
+}
+@media (min-width: 640px) {
+  .sectionGutters {
+    padding-inline: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .sectionGutters {
+    padding-inline: 2rem;
+  }
+}
+
+/* min-h-screen */
+.page {
+  min-height: 100vh;
+}

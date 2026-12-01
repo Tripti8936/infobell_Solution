@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: infobell-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: infobell
+      POSTGRES_PASSWORD: infobell
+      POSTGRES_DB: infobell
+    ports:
+      - "5432:5432"
+    volumes:
+      - infobell_pgdata:/var/lib/postgresql/data
+
+volumes:
+  infobell_pgdata:

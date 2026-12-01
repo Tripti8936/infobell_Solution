@@ -1,0 +1,370 @@
+.footer {
+  position: relative;
+  overflow: hidden;
+  color: var(--color-white);
+  background-image: linear-gradient(
+    to bottom right in oklab,
+    var(--color-slate-900) 0%,
+    var(--color-blue-900) 50%,
+    var(--color-slate-800) 100%
+  );
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.1), transparent 50%);
+}
+
+.stripes {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    45deg,
+    transparent 25%,
+    rgba(59, 130, 246, 0.05) 25%,
+    rgba(59, 130, 246, 0.05) 50%,
+    transparent 50%,
+    transparent 75%,
+    rgba(59, 130, 246, 0.05) 75%
+  );
+  background-size: 20px 20px;
+}
+
+.inner {
+  position: relative;
+  z-index: 10;
+  max-width: var(--container-7xl);
+  margin-inline: auto;
+  padding: 4rem 1rem 2rem;
+}
+@media (min-width: 640px) {
+  .inner {
+    padding-inline: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .inner {
+    padding-inline: 2rem;
+  }
+}
+
+/* ---- top section ---- */
+.topGrid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+@media (min-width: 768px) {
+  .topGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.col > :not(:last-child) {
+  margin-bottom: 1rem;
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.brandRow > :not(:last-child) {
+  margin-inline-end: 0.75rem;
+}
+
+.brandBadge {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-image: linear-gradient(to bottom right in oklab, var(--color-blue-400) 0%, var(--color-blue-600) 100%);
+}
+
+.brandBadgeLetter {
+  color: var(--color-white);
+  font-weight: 700;
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+}
+
+.gradientTitle {
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  font-weight: 700;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.titleBlue {
+  background-image: linear-gradient(to right in oklab, var(--color-blue-400) 0%, var(--color-cyan-400) 100%);
+}
+.titleGreen {
+  background-image: linear-gradient(to right in oklab, var(--color-green-400) 0%, var(--color-emerald-400) 100%);
+  margin-bottom: 1rem;
+}
+.titlePurple {
+  background-image: linear-gradient(to right in oklab, var(--color-purple-400) 0%, var(--color-pink-400) 100%);
+  margin-bottom: 1rem;
+}
+
+.aboutText {
+  color: var(--color-gray-300);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+}
+
+.contactList > :not(:last-child) {
+  margin-bottom: 0.75rem;
+}
+
+.glassRow {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem;
+  border-radius: var(--radius-lg);
+  background-color: color-mix(in oklab, var(--color-white) 5%, transparent);
+  backdrop-filter: blur(var(--blur-sm));
+  -webkit-backdrop-filter: blur(var(--blur-sm));
+}
+.glassRow > :not(:last-child) {
+  margin-inline-end: 0.75rem;
+}
+
+.iconCircle {
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.circleBlue {
+  background-color: color-mix(in oklab, var(--color-blue-500) 20%, transparent);
+}
+.circleGreen {
+  background-color: color-mix(in oklab, var(--color-green-500) 20%, transparent);
+}
+.circleRed {
+  background-color: color-mix(in oklab, var(--color-red-500) 20%, transparent);
+  margin-top: 0.25rem;
+  flex-shrink: 0;
+}
+
+.smallIcon {
+  width: 1rem;
+  height: 1rem;
+}
+.iconBlue400 {
+  color: var(--color-blue-400);
+}
+.iconGreen400 {
+  color: var(--color-green-400);
+}
+.iconRed400 {
+  color: var(--color-red-400);
+}
+
+.mailLink {
+  color: var(--color-gray-300);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke,
+    opacity, box-shadow, transform, translate, scale, rotate, filter, backdrop-filter;
+  transition-timing-function: var(--tw-ease);
+  transition-duration: 150ms;
+}
+.mailLink:hover {
+  color: var(--color-blue-400);
+}
+
+.mutedText {
+  color: var(--color-gray-300);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+
+.socialRow {
+  display: flex;
+  margin-bottom: 1rem;
+}
+.socialRow > :not(:last-child) {
+  margin-inline-end: 0.75rem;
+}
+
+.social {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+  transition-timing-function: var(--tw-ease);
+  transition-duration: 150ms;
+}
+.socialIcon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.socialFacebook {
+  background-color: color-mix(in oklab, var(--color-blue-600) 20%, transparent);
+  color: var(--color-blue-400);
+}
+.socialFacebook:hover {
+  background-color: color-mix(in oklab, var(--color-blue-600) 30%, transparent);
+  color: var(--color-blue-300);
+}
+.socialTwitter {
+  background-color: color-mix(in oklab, var(--color-sky-500) 20%, transparent);
+  color: var(--color-sky-400);
+}
+.socialTwitter:hover {
+  background-color: color-mix(in oklab, var(--color-sky-500) 30%, transparent);
+  color: var(--color-sky-300);
+}
+.socialInstagram {
+  background-color: color-mix(in oklab, var(--color-pink-600) 20%, transparent);
+  color: var(--color-pink-400);
+}
+.socialInstagram:hover {
+  background-color: color-mix(in oklab, var(--color-pink-600) 30%, transparent);
+  color: var(--color-pink-300);
+}
+.socialLinkedin {
+  background-color: color-mix(in oklab, var(--color-blue-700) 20%, transparent);
+  color: var(--color-blue-400);
+}
+.socialLinkedin:hover {
+  background-color: color-mix(in oklab, var(--color-blue-700) 30%, transparent);
+  color: var(--color-blue-300);
+}
+
+.addressCard {
+  display: flex;
+  align-items: flex-start;
+  padding: 0.75rem;
+  border-radius: var(--radius-lg);
+  background-color: color-mix(in oklab, var(--color-white) 5%, transparent);
+  backdrop-filter: blur(var(--blur-sm));
+  -webkit-backdrop-filter: blur(var(--blur-sm));
+}
+.addressCard > :not(:last-child) {
+  margin-inline-end: 0.75rem;
+}
+
+.addressName {
+  font-weight: 500;
+}
+
+/* ---- bottom section ---- */
+.bottom {
+  border-top: 1px solid color-mix(in oklab, var(--color-white) 10%, transparent);
+  padding-top: 2rem;
+}
+
+.linksGrid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 2rem;
+}
+@media (min-width: 768px) {
+  .linksGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.linksTitle {
+  font-weight: 600;
+  color: var(--color-white);
+  margin-bottom: 1rem;
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+}
+
+.linksList {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--color-gray-300);
+}
+.linksList > :not(:last-child) {
+  margin-bottom: 0.75rem;
+}
+
+/* MUI ListItem defaults to flex; the original was a plain <li>. */
+.linkItem {
+  display: list-item;
+  width: auto;
+}
+
+.footLink {
+  display: flex;
+  align-items: center;
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+  transition-timing-function: var(--tw-ease);
+  transition-duration: 200ms;
+}
+.hoverBlue:hover {
+  color: var(--color-blue-400);
+}
+.hoverGreen:hover {
+  color: var(--color-green-400);
+}
+.hoverPurple:hover {
+  color: var(--color-purple-400);
+}
+
+.dot {
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: var(--radius-full);
+  margin-right: 0.5rem;
+  opacity: 0;
+  transition-property: opacity;
+  transition-timing-function: var(--tw-ease);
+  transition-duration: 150ms;
+}
+.footLink:hover .dot {
+  opacity: 1;
+}
+.dotBlue {
+  background-color: var(--color-blue-400);
+}
+.dotGreen {
+  background-color: var(--color-green-400);
+}
+.dotPurple {
+  background-color: var(--color-purple-400);
+}
+
+.copyrightWrap {
+  border-top: 1px solid color-mix(in oklab, var(--color-white) 10%, transparent);
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  text-align: center;
+}
+
+.copyrightBox {
+  background-color: color-mix(in oklab, var(--color-white) 5%, transparent);
+  backdrop-filter: blur(var(--blur-sm));
+  -webkit-backdrop-filter: blur(var(--blur-sm));
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+}
+
+.copyright {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--color-gray-400);
+}
+
+.copyrightName {
+  color: var(--color-blue-400);
+  font-weight: 500;
+}

@@ -1,0 +1,74 @@
+/*
+ * Note: the original used `text-infobell-blue`, `text-infobell-yellow` and `bg-infobell-yellow`,
+ * which were never defined, so those headings/strong tags inherit the default text colour and the
+ * divider bars are transparent spacers. Reproduced exactly.
+ */
+
+.section {
+  composes: sectionGutters from "../../styles/shared.module.css";
+  padding-block: 4rem;
+}
+
+.inner {
+  max-width: var(--container-4xl);
+  margin-inline: auto;
+  text-align: center;
+}
+
+.title {
+  font-size: var(--text-4xl);
+  line-height: var(--text-4xl--line-height);
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.divider {
+  width: 4rem;
+  height: 0.25rem;
+  margin-inline: auto;
+}
+.dividerLg {
+  margin-bottom: 3rem;
+}
+.dividerMd {
+  margin-bottom: 2rem;
+}
+
+.body {
+  text-align: left;
+  max-width: var(--container-3xl);
+  margin-inline: auto;
+}
+.body > :not(:last-child) {
+  margin-bottom: 1.5rem;
+}
+
+.paragraph {
+  color: var(--color-gray-700);
+  font-size: var(--text-lg);
+  line-height: var(--leading-relaxed);
+}
+
+.strong {
+  font-weight: bolder;
+}
+
+.values {
+  margin-top: 4rem;
+}
+
+.valuesTitle {
+  font-size: var(--text-3xl);
+  line-height: var(--text-3xl--line-height);
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.valuesBody {
+  max-width: var(--container-2xl);
+  margin-inline: auto;
+}
+
+.mb4 {
+  margin-bottom: 1rem;
+}

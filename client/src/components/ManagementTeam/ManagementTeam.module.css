@@ -1,0 +1,54 @@
+/* `text-/border-infobell-*` were undefined in the original: headings inherit colour, borders use the default border colour. */
+
+.section {
+  composes: sectionGutters from "../../styles/shared.module.css";
+  padding-block: 4rem;
+  background-color: var(--color-white);
+}
+
+.inner {
+  max-width: var(--container-4xl);
+  margin-inline: auto;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.title {
+  font-size: var(--text-4xl);
+  line-height: var(--text-4xl--line-height);
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.divider {
+  width: 4rem;
+  height: 0.25rem;
+  margin-inline: auto;
+}
+
+.list > :not(:last-child) {
+  margin-bottom: 3rem;
+}
+
+.card {
+  background-color: var(--color-stone-50);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  border-left: 4px solid var(--border);
+}
+
+.name {
+  font-size: var(--text-2xl);
+  line-height: var(--text-2xl--line-height);
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.bio {
+  color: var(--color-gray-700);
+  font-size: var(--text-lg);
+  line-height: var(--leading-relaxed);
+}

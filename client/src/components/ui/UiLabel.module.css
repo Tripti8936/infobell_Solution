@@ -1,0 +1,10 @@
+/* shadcn/ui <Label> */
+.root {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-sm);
+  line-height: 1;
+  font-weight: 500;
+  user-select: none;
+}

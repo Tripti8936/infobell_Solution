@@ -1,0 +1,369 @@
+/* Registered so the login button's gradient animates exactly like Tailwind's transition-all did. */
+@property --grad-from {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+@property --grad-to {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background-color: color-mix(in oklab, var(--color-white) 95%, transparent);
+  backdrop-filter: blur(var(--blur-md));
+  -webkit-backdrop-filter: blur(var(--blur-md));
+  box-shadow: var(--shadow-sm);
+  border-bottom: 1px solid var(--color-gray-100);
+  color: inherit;
+}
+
+.container {
+  max-width: var(--container-7xl);
+  margin-inline: auto;
+  padding-inline: 1rem;
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .container {
+    padding-inline: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .container {
+    padding-inline: 2rem;
+  }
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 4rem;
+}
+@media (min-width: 1024px) {
+  .bar {
+    height: 5rem;
+  }
+}
+
+.brandWrap {
+  display: flex;
+  align-items: center;
+}
+
+.brandLink {
+  display: flex;
+  align-items: center;
+  transition-property: opacity;
+  transition-timing-function: var(--tw-ease);
+  transition-duration: 150ms;
+}
+.brandLink:hover {
+  opacity: 0.9;
+}
+
+.logoWrap {
+  position: relative;
+}
+
+.logo {
+  height: 5rem;
+  width: auto;
+}
+
+/* ---- mobile menu toggle ---- */
+.mobileToggleWrap {
+  display: block;
+}
+@media (min-width: 768px) {
+  .mobileToggleWrap {
+    display: none;
+  }
+}
+
+.mobileToggle {
+  color: var(--color-gray-700);
+  padding: 0.5rem;
+  cursor: default;
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+  transition-timing-function: var(--tw-ease);
+  transition-duration: 150ms;
+}
+
+/* ---- desktop nav ---- */
+.nav {
+  display: none;
+  align-items: center;
+}
+@media (min-width: 768px) {
+  .nav {
+    display: flex;
+  }
+}
+.nav > :not(:last-child) {
+  margin-inline-end: 1rem;
+}
+@media (min-width: 1024px) {
+  .nav > :not(:last-child) {
+    margin-inline-end: 2rem;
+  }
+}
+
+.navLink {
+  position: relative;
+  padding-block: 0.5rem;
+  font-weight: 600;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--color-gray-700);
+  transition-property: all;
+  transition-timing-function: var(--tw-ease);
+  transition-duration: 300ms;
+}
+@media (min-width: 1024px) {
+  .navLink {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+}
+
+.active {
+  color: #1e40af;
+}
+
+/*
+ * The original used `from-brand-blue to-brand-yellow`, which Tailwind never generated, so the
+ * underline is rendered but transparent. Kept identical on purpose.
+ */
+.activeBar {
+  position: absolute;
+  bottom: -0.5rem;
+  left: 0;
+  width: 100%;
+  height: 0.25rem;
+  border-radius: var(--radius-full);
+  background-image: linear-gradient(to right in oklab, #0000 0%, #0000 100%);
+}
+
+/* ---- auth area (desktop) ---- */
+.authArea {
+  display: flex;
+  align-items: center;
+  margin-left: 1rem;
+  padding-left: 1rem;
+  border-left: 1px solid var(--color-gray-200);
+}
+.authArea > :not(:last-child) {
+  margin-inline-end: 0.5rem;
+}
+@media (min-width: 1024px) {
+  .authArea {
+    margin-left: 1.5rem;
+    padding-left: 1.5rem;
+  }
+  .authArea > :not(:last-child) {
+    margin-inline-end: 1rem;
+  }
+}
+
+.userInfo {
+  display: flex;
+  align-items: center;
+}
+.userInfo > :not(:last-child) {
+  margin-inline-end: 0.5rem;
+}
+
+/* Same story as the active bar: the gradient classes never existed, so the circle is transparent. */
+.avatar {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-image: linear-gradient(to right in oklab, #0000 0%, #0000 100%);
+}
+@media (min-width: 1024px) {
+  .avatar {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+
+.avatarLetter {
+  color: var(--color-white);
+  font-weight: 700;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+@media (min-width: 1024px) {
+  .avatarLetter {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+}
+
+.welcome {
+  display: none;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  color: var(--color-gray-700);
+  font-weight: 500;
+}
+@media (min-width: 1024px) {
+  .welcome {
+    display: block;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+}
+
+/* Logout: outline/sm + "text-gray-700 border-gray-300 bg-transparent text-xs lg:text-sm duration-200" */
+.logoutBtn {
+  color: var(--color-gray-700);
+  border-color: var(--color-gray-300);
+  background-color: transparent;
+  transition-duration: 200ms;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+.logoutBtn:hover {
+  color: var(--color-gray-700);
+}
+@media (min-width: 1024px) {
+  .logoutBtn {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+}
+
+/* Login: default/sm + "bg-gradient-to-r from-brand-blue(missing) to-blue-700 hover:from-blue-700 ..." */
+.loginBtn {
+  --grad-from: #0000;
+  --grad-to: var(--color-blue-700);
+  background-image: linear-gradient(to right in oklab, var(--grad-from) 0%, var(--grad-to) 100%);
+  color: var(--color-white);
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  transition-property: all, --grad-from, --grad-to;
+  transition-duration: 200ms;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+.loginBtn:hover {
+  --grad-from: var(--color-blue-700);
+  box-shadow: var(--shadow-lg);
+}
+@media (min-width: 1024px) {
+  .loginBtn {
+    padding-inline: 1.5rem;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+}
+
+/* ---- mobile menu ---- */
+.mobileMenu {
+  border-top: 1px solid var(--color-gray-100);
+  background-color: color-mix(in oklab, var(--color-white) 95%, transparent);
+  backdrop-filter: blur(var(--blur-md));
+  -webkit-backdrop-filter: blur(var(--blur-md));
+}
+@media (min-width: 768px) {
+  .mobileMenu {
+    display: none;
+  }
+}
+
+.mobileNav {
+  padding: 1rem;
+}
+.mobileNav > :not(:last-child) {
+  margin-bottom: 0.75rem;
+}
+
+.mobileLink {
+  display: block;
+  font-weight: 600;
+  padding-block: 0.5rem;
+  color: var(--color-gray-700);
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+  transition-timing-function: var(--tw-ease);
+  transition-duration: 150ms;
+}
+
+.mobileAuth {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-gray-200);
+}
+
+.mobileUser {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+.mobileUser > :not(:last-child) {
+  margin-inline-end: 0.5rem;
+}
+
+.mobileAvatar {
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-image: linear-gradient(to right in oklab, #0000 0%, #0000 100%);
+}
+
+.mobileAvatarLetter {
+  color: var(--color-white);
+  font-weight: 700;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+
+.mobileWelcome {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--color-gray-700);
+  font-weight: 500;
+}
+
+.mobileLogoutBtn {
+  width: 100%;
+  color: var(--color-gray-700);
+  border-color: var(--color-gray-300);
+  transition-duration: 200ms;
+}
+.mobileLogoutBtn:hover {
+  color: var(--color-gray-700);
+}
+
+.mobileLoginBtn {
+  --grad-from: #0000;
+  --grad-to: var(--color-blue-700);
+  width: 100%;
+  background-image: linear-gradient(to right in oklab, var(--grad-from) 0%, var(--grad-to) 100%);
+  color: var(--color-white);
+  font-weight: 600;
+  padding-block: 0.5rem;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  transition-property: all, --grad-from, --grad-to;
+  transition-duration: 200ms;
+}
+.mobileLoginBtn:hover {
+  --grad-from: var(--color-blue-700);
+  box-shadow: var(--shadow-lg);
+}

@@ -1,0 +1,83 @@
+/* Shared by LoginForm and SignupForm (identical styling in the original). */
+
+.loginForm > :not(:last-child) {
+  margin-bottom: 1.5rem;
+}
+
+.signupForm > :not(:last-child) {
+  margin-bottom: 1.25rem;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+/* Label className="text-sm font-semibold text-gray-700" */
+.label {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 600;
+  color: var(--color-gray-700);
+}
+
+.optional {
+  color: var(--color-gray-400);
+}
+
+/* Input className="mt-2 h-12 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+   (the base focus-visible ring/border win over the focus: ones, exactly as in the original CSS order) */
+.input {
+  margin-top: 0.5rem;
+  height: 3rem;
+  border-color: var(--color-gray-300);
+}
+
+.error {
+  color: var(--color-red-600);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  background-color: var(--color-red-50);
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-red-200);
+}
+
+/* Button className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors" */
+.submit,
+.submit:disabled {
+  width: 100%;
+  height: 3rem;
+  background-color: var(--color-blue-600);
+  color: var(--color-white);
+  font-weight: 600;
+  border-radius: var(--radius-lg);
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+}
+.submit:hover {
+  background-color: var(--color-blue-700);
+}
+
+.footer {
+  text-align: center;
+  padding-top: 1rem;
+}
+
+.footerText {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--color-gray-600);
+}
+
+.link {
+  color: var(--color-blue-600);
+  font-weight: 600;
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+  transition-timing-function: var(--tw-ease);
+  transition-duration: 150ms;
+}
+.link:hover {
+  color: var(--color-blue-700);
+  text-decoration-line: underline;
+}

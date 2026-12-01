@@ -1,0 +1,99 @@
+/* Shared by WeEvolveSection and ExpertiseSection (identical layouts in the original). */
+
+.section {
+  padding-block: 4rem;
+}
+.bgWhite {
+  background-color: var(--color-white);
+}
+.bgStone {
+  background-color: var(--color-stone-100);
+}
+
+.container {
+  composes: container7xl from "../../styles/shared.module.css";
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3rem;
+}
+@media (min-width: 1024px) {
+  .row {
+    flex-direction: row;
+  }
+}
+
+.left {
+  flex: 1;
+  padding-right: 2rem;
+}
+
+.headingWrap {
+  position: relative;
+}
+
+.heading {
+  font-size: var(--text-5xl);
+  line-height: var(--leading-tight);
+  font-weight: 300;
+  color: var(--color-gray-700);
+  margin-bottom: 2rem;
+  letter-spacing: var(--tracking-wide);
+  text-align: right;
+  padding-right: 1rem;
+}
+
+.highlight {
+  font-weight: 500;
+}
+.highlightBlue {
+  color: var(--color-blue-600);
+}
+.highlightGreen {
+  color: var(--color-green-600);
+}
+
+.bar {
+  position: absolute;
+  right: -0.5rem;
+  top: 0;
+  width: 0.25rem;
+  height: 8rem;
+  border-radius: var(--radius-full);
+}
+.barBlue {
+  background-image: linear-gradient(to bottom in oklab, var(--color-blue-600) 0%, var(--color-blue-400) 100%);
+}
+.barGreen {
+  background-image: linear-gradient(to bottom in oklab, var(--color-green-600) 0%, var(--color-green-400) 100%);
+}
+
+.right {
+  flex: 1;
+  padding-left: 3rem;
+}
+
+.body {
+  color: var(--color-gray-700);
+  line-height: var(--leading-relaxed);
+}
+.body > :not(:last-child) {
+  margin-bottom: 1.5rem;
+}
+
+.paragraph {
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+}
+
+.tagline {
+  font-weight: 600;
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  color: var(--color-blue-600);
+  font-style: italic;
+}

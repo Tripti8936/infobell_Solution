@@ -1,0 +1,35 @@
+/* OfferingsHero / OurCustomersHero (same layout in the original). */
+
+.section {
+  background-color: var(--color-stone-100);
+  padding-block: 4rem;
+}
+
+.container {
+  composes: container7xl from "../../styles/shared.module.css";
+  text-align: center;
+}
+
+.title {
+  font-size: var(--text-4xl);
+  line-height: var(--text-4xl--line-height);
+  font-weight: 700;
+  color: var(--color-gray-900);
+  margin-bottom: 1rem;
+}
+
+.lead {
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+  margin-inline: auto;
+}
+
+.leadOfferings {
+  color: var(--color-gray-600);
+  max-width: var(--container-2xl);
+}
+
+.leadCustomers {
+  color: var(--color-gray-700);
+  max-width: var(--container-3xl);
+}

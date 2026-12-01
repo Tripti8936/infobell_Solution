@@ -1,0 +1,103 @@
+/* shadcn/ui <Input> and <Textarea> from the original site, applied to MUI InputBase. */
+
+.root {
+  display: flex;
+  align-items: center;
+  height: 2.25rem;
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--radius-md);
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--input);
+  background-color: transparent;
+  padding: 0.25rem 0.75rem;
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  box-shadow: var(--shadow-xs);
+  transition-property: color, box-shadow;
+  transition-timing-function: var(--tw-ease);
+  transition-duration: 150ms;
+  outline-style: none;
+  cursor: text;
+}
+
+@media (min-width: 768px) {
+  .root {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+}
+
+.root input,
+.root textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  height: 100%;
+  font: inherit;
+  color: inherit;
+  outline: none;
+}
+
+.root input::placeholder,
+.root textarea::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+
+.root input::selection,
+.root textarea::selection {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.root:global(.Mui-focused) {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent), var(--shadow-xs);
+}
+
+.root:global(.Mui-disabled) {
+  pointer-events: none;
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/*
+ * Textarea variant. In the original the <textarea> itself is the bordered box
+ * (field-sizing-content, min-h-16, px-3 py-2, resize handle in its corner), so the
+ * box styles move from the MUI root onto the textarea element.
+ */
+.textarea {
+  height: auto;
+  padding: 0;
+  border-width: 0;
+  box-shadow: none;
+  align-items: stretch;
+}
+
+.textarea .textareaEl {
+  box-sizing: border-box;
+  field-sizing: content;
+  height: auto;
+  min-height: 4rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md);
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--input);
+  box-shadow: var(--shadow-xs);
+  transition-property: color, box-shadow;
+  transition-timing-function: var(--tw-ease);
+  transition-duration: 150ms;
+  resize: vertical; /* preflight default — the original shows the resize handle */
+}
+
+.textarea:global(.Mui-focused) {
+  box-shadow: none;
+}
+
+.textarea:global(.Mui-focused) .textareaEl {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent), var(--shadow-xs);
+}
