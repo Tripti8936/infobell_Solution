@@ -1,0 +1,141 @@
+﻿diff --git a/server/src/database/migrations/1796246467956-AddContactMessageIpAddress.ts b/server/src/database/migrations/1796246467956-AddContactMessageIpAddress.ts
+new file mode 100644
+index 0000000..eed41db
+--- /dev/null
++++ b/server/src/database/migrations/1796246467956-AddContactMessageIpAddress.ts
+@@ -0,0 +1,18 @@
++import type { MigrationInterface, QueryRunner } from "typeorm";
++
++/** Adds the submitter IP used to rate limit contact-form submissions. */
++export class AddContactMessageIpAddress1796246467956 implements MigrationInterface {
++  name = "AddContactMessageIpAddress1796246467956";
++
++  public async up(queryRunner: QueryRunner): Promise<void> {
++    await queryRunner.query(`ALTER TABLE contact_messages ADD COLUMN IF NOT EXISTS ip_address TEXT`);
++    await queryRunner.query(
++      `CREATE INDEX IF NOT EXISTS contact_messages_ip_created_at_idx ON contact_messages (ip_address, created_at)`,
++    );
++  }
++
++  public async down(queryRunner: QueryRunner): Promise<void> {
++    await queryRunner.query(`DROP INDEX IF EXISTS contact_messages_ip_created_at_idx`);
++    await queryRunner.query(`ALTER TABLE contact_messages DROP COLUMN IF EXISTS ip_address`);
++  }
++}
+diff --git a/server/src/entities/ContactMessage.ts b/server/src/entities/ContactMessage.ts
+index 1a5e23c..6822cc2 100644
+--- a/server/src/entities/ContactMessage.ts
++++ b/server/src/entities/ContactMessage.ts
+@@ -1,7 +1,8 @@
+-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from "typeorm";
++import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn } from "typeorm";
+ 
+ /** Contact-form submissions. Stored only; not exposed through GraphQL. */
+ @Entity({ name: "contact_messages" })
++@Index("contact_messages_ip_created_at_idx", ["ipAddress", "createdAt"])
+ export class ContactMessage {
+   @PrimaryGeneratedColumn({ type: "integer", primaryKeyConstraintName: "contact_messages_pkey" })
+   id!: number;
+@@ -18,6 +19,10 @@ export class ContactMessage {
+   @Column({ type: "text" })
+   message!: string;
+ 
++  /** Client IP used for rate limiting. Nullable because older rows predate this column. */
++  @Column({ name: "ip_address", type: "text", nullable: true })
++  ipAddress!: string | null;
++
+   @CreateDateColumn({ name: "created_at", type: "timestamptz" })
+   createdAt!: Date;
+ }
+diff --git a/server/src/graphql/resolvers/ContactResolver.ts b/server/src/graphql/resolvers/ContactResolver.ts
+index e28203f..9d7edf0 100644
+--- a/server/src/graphql/resolvers/ContactResolver.ts
++++ b/server/src/graphql/resolvers/ContactResolver.ts
+@@ -1,12 +1,16 @@
+-import { Arg, Mutation, Resolver } from "type-graphql";
++import { Arg, Ctx, Mutation, Resolver } from "type-graphql";
+ import { contactService } from "../../services/contact.service";
++import type { Context } from "../context";
+ import { ContactInput } from "../types/inputs";
+ 
+ @Resolver()
+ export class ContactResolver {
+   @Mutation(() => Boolean)
+-  async submitContact(@Arg("input", () => ContactInput) input: ContactInput): Promise<boolean> {
+-    await contactService.submit(input);
++  async submitContact(
++    @Arg("input", () => ContactInput) input: ContactInput,
++    @Ctx() ctx: Context,
++  ): Promise<boolean> {
++    await contactService.submit(input, ctx.req.ip ?? "unknown");
+     return true;
+   }
+ }
+diff --git a/server/src/services/contact.service.ts b/server/src/services/contact.service.ts
+index 90673dc..70aa570 100644
+--- a/server/src/services/contact.service.ts
++++ b/server/src/services/contact.service.ts
+@@ -1,12 +1,36 @@
++import { MoreThan } from "typeorm";
+ import { AppDataSource } from "../database/data-source";
+ import { ContactMessage } from "../entities";
++import { appError, ErrorCode } from "../utils/errors";
+ import { parseInput } from "../utils/validation";
+-import { contactSchema } from "../validators/contact.validator";
++import { contactSchema, submitterIpSchema } from "../validators/contact.validator";
++
++const RATE_LIMIT_MAX_SUBMISSIONS = 5;
++const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
++const RATE_LIMIT_WINDOW_SECONDS = RATE_LIMIT_WINDOW_MS / 1000;
+ 
+ export const contactService = {
+-  async submit(rawInput: unknown): Promise<ContactMessage> {
++  async submit(rawInput: unknown, rawIp: unknown): Promise<ContactMessage> {
+     const input = parseInput(contactSchema, rawInput);
+-    const repo = AppDataSource.getRepository(ContactMessage);
+-    return repo.save(repo.create(input));
++    const ip = parseInput(submitterIpSchema, rawIp);
++
++    return AppDataSource.transaction(async (manager) => {
++      // Serialize submissions from the same IP so concurrent requests cannot exceed the limit.
++      await manager.query("SELECT pg_advisory_xact_lock(hashtext($1))", [ip]);
++
++      const repo = manager.getRepository(ContactMessage);
++      const windowStart = new Date(Date.now() - RATE_LIMIT_WINDOW_MS);
++      const recentCount = await repo.count({
++        where: { ipAddress: ip, createdAt: MoreThan(windowStart) },
++      });
++
++      if (recentCount >= RATE_LIMIT_MAX_SUBMISSIONS) {
++        throw appError("Too many contact submissions. Please try again later.", ErrorCode.RATE_LIMITED, {
++          retryAfterSeconds: RATE_LIMIT_WINDOW_SECONDS,
++        });
++      }
++
++      return repo.save(repo.create({ ...input, ipAddress: ip }));
++    });
+   },
+ };
+diff --git a/server/src/utils/errors.ts b/server/src/utils/errors.ts
+index 4b8e093..4bf4fe5 100644
+--- a/server/src/utils/errors.ts
++++ b/server/src/utils/errors.ts
+@@ -7,6 +7,7 @@ export const ErrorCode = {
+   UNAUTHENTICATED: "UNAUTHENTICATED",
+   INVALID_CREDENTIALS: "INVALID_CREDENTIALS",
+   EMAIL_EXISTS: "EMAIL_EXISTS",
++  RATE_LIMITED: "RATE_LIMITED",
+ } as const;
+ 
+ export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
+diff --git a/server/src/validators/contact.validator.ts b/server/src/validators/contact.validator.ts
+index bc189c9..5125233 100644
+--- a/server/src/validators/contact.validator.ts
++++ b/server/src/validators/contact.validator.ts
+@@ -7,4 +7,6 @@ export const contactSchema = z.object({
+   message: z.string().trim().min(1, "Message is required").max(5000),
+ });
+ 
++export const submitterIpSchema = z.string().trim().min(1, "IP address is required").max(64);
++
+ export type ContactData = z.infer<typeof contactSchema>;

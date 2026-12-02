@@ -1,0 +1,235 @@
+﻿opencode.exe : [0m
+At C:\nvm4w\nodejs\opencode.ps1:14 char:3
++   & "$basedir/node_modules/opencode-ai/bin/opencode.exe"   $args
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([0m:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+> build · deepseek-v4.1-flash-free
+[0m
+[0m→ [0mRead client/src/graphql/operations.ts
+[0m→ [0mRead server/src/utils/errors.ts
+[0m→ [0mRead server/src/graphql/resolvers/index.ts
+[0m
+[0m$ [0mgit status; git log --oneline -5
+On branch exp/deepseek
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	docs/
+
+nothing added to commit but untracked files present (use "git add" to track)
+ce37c64 inital commit
+[0m
+[0m→ [0mRead server/src/graphql/resolvers/ContactResolver.ts
+[0m→ [0mRead server/src/graphql/context.ts
+[0m
+[0m$ [0mGet-ChildItem -Recurse -File server\src | Select-Object -ExpandProperty FullName
+D:\New folder\infobell-app\server\src\app.ts
+D:\New folder\infobell-app\server\src\index.ts
+D:\New folder\infobell-app\server\src\auth\jwt.ts
+D:\New folder\infobell-app\server\src\auth\password.ts
+D:\New folder\infobell-app\server\src\config\env.ts
+D:\New folder\infobell-app\server\src\database\data-source.ts
+D:\New folder\infobell-app\server\src\database\migrations\1795996800000-InitialSchema.ts
+D:\New folder\infobell-app\server\src\database\scripts\create-database.ts
+D:\New folder\infobell-app\server\src\database\scripts\migrate.ts
+D:\New folder\infobell-app\server\src\database\seeds\seed-data.ts
+D:\New folder\infobell-app\server\src\database\seeds\seed.ts
+D:\New folder\infobell-app\server\src\entities\Brand.ts
+D:\New folder\infobell-app\server\src\entities\Category.ts
+D:\New folder\infobell-app\server\src\entities\ContactMessage.ts
+D:\New folder\infobell-app\server\src\entities\index.ts
+D:\New folder\infobell-app\server\src\entities\Product.ts
+D:\New folder\infobell-app\server\src\entities\ProductItem.ts
+D:\New folder\infobell-app\server\src\entities\ProductPage.ts
+D:\New folder\infobell-app\server\src\entities\User.ts
+D:\New folder\infobell-app\server\src\graphql\auth-checker.ts
+D:\New folder\infobell-app\server\src\graphql\context.ts
+D:\New folder\infobell-app\server\src\graphql\schema.ts
+D:\New folder\infobell-app\server\src\graphql\resolvers\AuthResolver.ts
+D:\New folder\infobell-app\server\src\graphql\resolvers\CatalogResolver.ts
+D:\New folder\infobell-app\server\src\graphql\resolvers\ContactResolver.ts
+D:\New folder\infobell-app\server\src\graphql\resolvers\index.ts
+D:\New folder\infobell-app\server\src\graphql\resolvers\UserResolver.ts
+D:\New folder\infobell-app\server\src\graphql\types\AuthPayload.ts
+D:\New folder\infobell-app\server\src\graphql\types\BrandSection.ts
+D:\New folder\infobell-app\server\src\graphql\types\inputs.ts
+D:\New folder\infobell-app\server\src\services\auth.service.ts
+D:\New folder\infobell-app\server\src\services\catalog.service.ts
+D:\New folder\infobell-app\server\src\services\contact.service.ts
+D:\New folder\infobell-app\server\src\utils\errors.ts
+D:\New folder\infobell-app\server\src\utils\transformers.ts
+D:\New folder\infobell-app\server\src\utils\validation.ts
+D:\New folder\infobell-app\server\src\validators\auth.validator.ts
+D:\New folder\infobell-app\server\src\validators\contact.validator.ts
+[0m
+[0m→ [0mRead server/src/services/contact.service.ts
+[0m→ [0mRead server/src/validators/contact.validator.ts
+[0m→ [0mRead server/src/entities/ContactMessage.ts
+[0m→ [0mRead server/src/entities/index.ts
+[0m→ [0mRead server/src/database/migrations/1795996800000-InitialSchema.ts
+[0m→ [0mRead server/src/graphql/resolvers/UserResolver.ts
+[0m→ [0mRead server/src/utils/validation.ts
+[0m→ [0mRead server/src/app.ts
+[0m→ [0mRead server/package.json
+[0m→ [0mRead server/src/database/data-source.ts
+[0m→ [0mRead server/src/graphql/schema.ts
+[0m✱ [0mGrep "contactSchema|contactService|ErrorCode|ContactMessage"[90m in server/src · 22 matches[0m
+[0m
+[0m$ [0mnode -e "console.log(Date.now())"; Get-ChildItem server -File | Select-Object -ExpandProperty Name; 
+Get-Content server\.env.example -ErrorAction SilentlyContinue
+1796246467956
+.env
+.env.example
+package-lock.json
+package.json
+tsconfig.json
+# PostgreSQL connection string (postgres://user:password@host:port/database)
+DATABASE_URL=postgres://postgres:<password>@localhost:5432/infobell
+# Set to true to log every SQL query TypeORM runs.
+DB_LOGGING=false
+
+# Secret used to sign JWTs. Use a long random string in production.
+JWT_SECRET=change-me-to-a-long-random-string
+JWT_EXPIRES_IN=7d
+
+PORT=5000
+CLIENT_ORIGIN=http://localhost:5180
+NODE_ENV=development
+[0m
+[0m← [0mEdit server/src/utils/errors.ts
+Index: D:\New folder\infobell-app\server\src\utils\errors.ts
+===================================================================
+--- D:\New folder\infobell-app\server\src\utils\errors.ts
++++ D:\New folder\infobell-app\server\src\utils\errors.ts
+@@ -6,8 +6,9 @@
+   BAD_USER_INPUT: "BAD_USER_INPUT",
+   UNAUTHENTICATED: "UNAUTHENTICATED",
+   INVALID_CREDENTIALS: "INVALID_CREDENTIALS",
+   EMAIL_EXISTS: "EMAIL_EXISTS",
++  RATE_LIMITED: "RATE_LIMITED",
+ } as const;
+ 
+ export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
+ 
+
+[0m
+[0m← [0mEdit server/src/validators/contact.validator.ts
+Index: D:\New folder\infobell-app\server\src\validators\contact.validator.ts
+===================================================================
+--- D:\New folder\infobell-app\server\src\validators\contact.validator.ts
++++ D:\New folder\infobell-app\server\src\validators\contact.validator.ts
+@@ -6,5 +6,7 @@
+   email: z.string().trim().email("Enter a valid email address").max(320),
+   message: z.string().trim().min(1, "Message is required").max(5000),
+ });
+ 
++export const submitterIpSchema = z.string().trim().min(1, "IP address is required").max(64);
++
+ export type ContactData = z.infer<typeof contactSchema>;
+
+[0m
+[0m← [0mEdit server/src/entities/ContactMessage.ts
+Index: D:\New folder\infobell-app\server\src\entities\ContactMessage.ts
+===================================================================
+--- D:\New folder\infobell-app\server\src\entities\ContactMessage.ts
++++ D:\New folder\infobell-app\server\src\entities\ContactMessage.ts
+@@ -1,8 +1,9 @@
+-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from "typeorm";
++import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn } from "typeorm";
+ 
+ /** Contact-form submissions. Stored only; not exposed through GraphQL. */
+ @Entity({ name: "contact_messages" })
++@Index("contact_messages_ip_created_at_idx", ["ipAddress", "createdAt"])
+ export class ContactMessage {
+   @PrimaryGeneratedColumn({ type: "integer", primaryKeyConstraintName: "contact_messages_pkey" })
+   id!: number;
+ 
+
+[0m
+[0m← [0mEdit server/src/entities/ContactMessage.ts
+Index: D:\New folder\infobell-app\server\src\entities\ContactMessage.ts
+===================================================================
+--- D:\New folder\infobell-app\server\src\entities\ContactMessage.ts
++++ D:\New folder\infobell-app\server\src\entities\ContactMessage.ts
+@@ -18,7 +18,11 @@
+ 
+   @Column({ type: "text" })
+   message!: string;
+ 
++  /** Client IP used for rate limiting. Nullable because older rows predate this column. */
++  @Column({ name: "ip_address", type: "text", nullable: true })
++  ipAddress!: string | null;
++
+   @CreateDateColumn({ name: "created_at", type: "timestamptz" })
+   createdAt!: Date;
+ }
+
+[0m
+[0m→ [0mRead server/src/entities/ContactMessage.ts
+[0m→ [0mRead server/src/validators/contact.validator.ts
+[0m
+[0m← [0mWrite server/src/services/contact.service.ts
+Wrote file successfully.
+[0m
+[0m← [0mWrite server/src/database/migrations/1796246467956-AddContactMessageIpAddress.ts
+Wrote file successfully.
+[0m
+[0m← [0mWrite server/src/graphql/resolvers/ContactResolver.ts
+Wrote file successfully.
+[0m
+[0m$ [0mnpm run typecheck
+> infobell-server@1.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+[0m
+[0m$ [0mnpm run build
+> infobell-server@1.0.0 build
+> npm run clean && tsc -p tsconfig.json
+
+
+> infobell-server@1.0.0 clean
+> node -e "require('fs').rmSync('dist',{recursive:true,force:true})"
+[0m
+[0m$ [0mgit status --short; git diff --stat
+M server/src/entities/ContactMessage.ts
+ M server/src/graphql/resolvers/ContactResolver.ts
+ M server/src/services/contact.service.ts
+ M server/src/utils/errors.ts
+ M server/src/validators/contact.validator.ts
+?? docs/
+?? server/src/database/migrations/1796246467956-AddContactMessageIpAddress.ts
+warning: in the working copy of 'server/src/graphql/resolvers/ContactResolver.ts', LF will be replaced by CRLF the 
+next time Git touches it
+warning: in the working copy of 'server/src/services/contact.service.ts', LF will be replaced by CRLF the next time 
+Git touches it
+warning: in the working copy of 'server/src/validators/contact.validator.ts', LF will be replaced by CRLF the next 
+time Git touches it
+ server/src/entities/ContactMessage.ts           |  7 +++++-
+ server/src/graphql/resolvers/ContactResolver.ts | 10 +++++---
+ server/src/services/contact.service.ts          | 32 +++++++++++++++++++++----
+ server/src/utils/errors.ts                      |  1 +
+ server/src/validators/contact.validator.ts      |  2 ++
+ 5 files changed, 44 insertions(+), 8 deletions(-)
+[0m
+Done. Rate limit added: 5 submissions per IP per rolling hour, error code `RATE_LIMITED`.
+
+**Files changed**
+- `server/src/utils/errors.ts` - added `RATE_LIMITED`
+- `server/src/validators/contact.validator.ts` - added Zod `submitterIpSchema`
+- `server/src/services/contact.service.ts` - rate-limit check, transaction, advisory lock
+- `server/src/graphql/resolvers/ContactResolver.ts` - passes `ctx.req.ip` into service
+- `server/src/entities/ContactMessage.ts` - added nullable `ip_address` + index
+- `server/src/database/migrations/1796246467956-AddContactMessageIpAddress.ts` - new migration
+
+**Design choice**
+DB-backed rolling window. Counts `contact_messages` rows for IP in last hour, then inserts in same transaction. `pg_advisory_xact_lock(hashtext(ip))` prevents concurrent requests from exceeding limit. Business logic stays in service; IP validated with Zod. No client GraphQL operations changed.
+
+**Verification**
+- `server/npm run typecheck` - pass
+- `server/npm run build` - pass
+
+**Unsure**
+- IP uses `req.ip`; behind a reverse proxy this needs `trust proxy` configured, which I did not change.
+- Storing IP on `contact_messages` is simplest but persists client IP with message data.
+- Migration not executed against a live DB; only typecheck/build verified.
+ELAPSED_SECONDS=230

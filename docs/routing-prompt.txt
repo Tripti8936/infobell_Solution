@@ -1,0 +1,13 @@
+In this repo, add a rate limit to the `submitContact` GraphQL mutation:
+max 5 submissions per IP per hour, returning a stable error code
+(add it to server/src/utils/errors.ts) when exceeded.
+
+Constraints:
+- Follow AGENTS.md. Keep business logic in a service, not the resolver.
+- Validate any new input with Zod inside the service.
+- If persistence is needed, use a TypeORM migration. Do not use synchronize.
+- Do not change existing GraphQL operations the client depends on
+  (check client/src/graphql/operations.ts first).
+- Run `npm run typecheck` and `npm run build` in server/ and report results.
+
+Finish with a short summary: files changed, design choice, and anything you were unsure about.

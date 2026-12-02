@@ -7,4 +7,6 @@ export const contactSchema = z.object({
   message: z.string().trim().min(1, "Message is required").max(5000),
 });
 
+export const submitterIpSchema = z.string().trim().min(1, "IP address is required").max(64);
+
 export type ContactData = z.infer<typeof contactSchema>;

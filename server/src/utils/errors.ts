@@ -7,6 +7,7 @@ export const ErrorCode = {
   UNAUTHENTICATED: "UNAUTHENTICATED",
   INVALID_CREDENTIALS: "INVALID_CREDENTIALS",
   EMAIL_EXISTS: "EMAIL_EXISTS",
+  RATE_LIMITED: "RATE_LIMITED",
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
