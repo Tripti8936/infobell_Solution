@@ -1,0 +1,46 @@
+.page {
+  composes: page from "../styles/shared.module.css";
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-stone-50);
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8rem 1rem 5rem;
+}
+
+.container {
+  max-width: var(--container-md);
+  text-align: center;
+}
+
+.code {
+  color: var(--color-blue-600);
+  font-size: var(--text-6xl);
+  line-height: var(--text-6xl--line-height);
+  font-weight: 700;
+}
+
+.title {
+  margin-top: 1rem;
+  color: var(--color-gray-900);
+  font-size: var(--text-5xl);
+  line-height: var(--text-5xl--line-height);
+  font-weight: 700;
+}
+
+.message {
+  margin-top: 1rem;
+  color: var(--color-gray-600);
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+}
+
+.action {
+  display: inline-block;
+  margin-top: 2rem;
+}

@@ -9,6 +9,7 @@ import Services from "./pages/Services";
 import LoginPage from "./pages/Login";
 import SignupPage from "./pages/Signup";
 import ProductPage from "./pages/ProductPage";
+import NotFound from "./pages/NotFound";
 
 /** Next.js scrolled to the top on navigation; React Router doesn't by default. */
 function ScrollToTop() {
@@ -33,6 +34,7 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/products/:slug" element={<ProductPage />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </>
   );
