@@ -1,6 +1,7 @@
 # Model Routing Recommendation Memo
 
 **Tool used:** OpenCode (a coding tool that works with many different AI models)
+
 **Project:** infobell-app, starting from the `main` branch
 
 ---
@@ -130,5 +131,3 @@ Both are free, so money cost is the same. The real difference is time and tokens
 - Only free models were compared; no paid model was tested.
 - My quality scores are personal judgement.
 - Context usage was not measured per session.
-
-**Next steps:** try 2 or 3 more tasks (a UI change, a bug fix, a refactor) and add a paid model such as Claude Sonnet if credits become available, then confirm the routing choices.
