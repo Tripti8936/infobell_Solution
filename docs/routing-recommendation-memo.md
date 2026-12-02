@@ -132,10 +132,3 @@ Both are free, so money cost is the same. The real difference is time and tokens
 - Context usage was not measured per session.
 
 **Next steps:** try 2 or 3 more tasks (a UI change, a bug fix, a refactor) and add a paid model such as Claude Sonnet if credits become available, then confirm the routing choices.
-
----
-
-## Files and branches
-
-- `exp/nemotron` branch: Nemotron's code, `docs/out-nemotron.diff`, `docs/log-nemotron.txt`
-- `exp/deepseek` branch: DeepSeek's code, `docs/out-deepseek.diff`, `docs/log-deepseek.txt`, the prompt file, and this memo
