@@ -1,22 +1,17 @@
 # Model Routing Recommendation Memo
 
-**Date:** 2026-12-03
-**Harness:** OpenCode (model-agnostic CLI), both runs via `opencode run --model <id> "<prompt>"`
-**Repo / base branch:** infobell-app / `main` (commit `ce37c64`)
+**Tool used:** OpenCode (a coding tool that works with many different AI models)
+**Project:** infobell-app, starting from the `main` branch
 
 ---
 
-## 1. Summary / Recommendation
+## 1. What I did
 
-On one backend engineering task, **`opencode/deepseek-v4.1-flash-free`** beat **`opencode/nemotron-3.5-super-vl-free`** on every dimension we measured: it was 2.3x faster (230 s vs 525 s), used roughly half the tokens, and produced the more robust change (atomic rate limiting, nullable column, retry hint, validator placed per repo convention). Both passed `npm run typecheck` and `npm run build`, and both cost $0.
+I gave the **same coding task** to **two different AI models** using OpenCode, then compared their results on quality, cost and context. The aim is to decide which model we should use for which kind of task (this is called "routing").
 
-**Route routine, well-specified backend feature work to the DeepSeek flash model first.** Keep Nemotron 3.5 Super VL for tasks that involve images (its VL variant), not for server code. Escalate to a stronger paid model for work where a subtle concurrency or data-migration error is expensive (auth, payments, destructive migrations); we could not test one here (see section 6), so that tier is a hypothesis, not a measured result.
+## 2. The task (prompt)
 
-Confidence is low to moderate: one task, one run per model, one repo.
-
----
-
-## 2. Prompt used (identical for both models)
+I used the same prompt for both models:
 
 ```text
 In this repo, add a rate limit to the `submitContact` GraphQL mutation:
@@ -34,116 +29,113 @@ Constraints:
 Finish with a short summary: files changed, design choice, and anything you were unsure about.
 ```
 
-**Method:** each model ran in a fresh OpenCode session on its own branch cut from `main`, same prompt, default settings, no follow-up nudging. The working tree was clean before each run. After each run I re-ran `npm run typecheck` and `npm run build` in `server/` independently of the model's own report.
+**Why this task:** it touches several parts of the project (service, validation, database migration, error codes), and it has clear rules in `AGENTS.md`, so it is easy to check whether a model followed them.
+
+**How I kept it fair:** each model ran in a new session on its own branch created from `main`, with the same prompt and default settings. After each run I ran `npm run typecheck` and `npm run build` myself instead of just trusting the model.
 
 ---
 
-## 3. Models
+## 3. Models used
 
 | | Model A | Model B |
 |---|---|---|
 | Model ID | `opencode/nemotron-3.5-super-vl-free` | `opencode/deepseek-v4.1-flash-free` |
-| Branch | `exp/nemotron` (pushed, commit `2ae5bbc`) | `exp/deepseek` (uncommitted) |
-| Output diff | `docs/out-nemotron.diff` (on `exp/nemotron`) | `docs/out-deepseek.diff` |
+| Git branch | `exp/nemotron` | `exp/deepseek` |
+| Saved output | `docs/out-nemotron.diff` | `docs/out-deepseek.diff` |
 
-Both are free-tier models served through OpenCode's own provider.
-
----
-
-## 4. Outputs
-
-### Model A: Nemotron 3.5 Super VL (free)
-`git diff --stat`: 5 files changed, 54 insertions(+), 6 deletions(-)
-
-- New migration `AddIpToContactMessages` adds `ip TEXT NOT NULL DEFAULT ''` plus an index on `(ip, created_at)`.
-- `ContactMessage` entity gets an `ip` column (no `@Index` decorator).
-- Service: Zod validates `{input, ip}` with a combined schema defined inline in the service; counts rows for that IP in the last hour with `MoreThan`, throws `RATE_LIMIT_EXCEEDED` at 5, else saves.
-- Resolver passes `context.req.ip ?? "unknown"`.
-- Self-reported uncertainties: count-then-save is not atomic (concurrent requests could exceed 5), `req.ip` unreliable behind a proxy, all `"unknown"` requests share one bucket.
-
-### Model B: DeepSeek V4.1 Flash (free)
-`git diff --stat`: 6 files changed, 62 insertions(+), 8 deletions(-)
-
-- New migration `AddContactMessageIpAddress` adds nullable `ip_address TEXT` plus an index; entity carries a matching `@Index`.
-- Service: `submitterIpSchema` added to `validators/contact.validator.ts` (existing repo convention); whole check-and-insert runs inside a transaction guarded by `pg_advisory_xact_lock(hashtext(ip))`, so concurrent requests from one IP cannot exceed the limit. Throws `RATE_LIMITED` with `retryAfterSeconds` detail.
-- Resolver passes `ctx.req.ip ?? "unknown"`.
-- Self-reported uncertainties: `trust proxy` not configured, storing client IP alongside messages has a privacy cost, migration not run against a live DB.
-
-Neither run changed any client GraphQL operation.
+Both models are free in OpenCode. I first wanted to compare with Claude Sonnet 5.5, but that run failed with an "Insufficient balance" error because OpenCode credits are paid. So both final models are free ones.
 
 ---
 
-## 5. Quality observations
+## 4. Outputs (what each model produced)
 
-Quality scores are my own judgement from reading the diffs; the pass/fail rows are measured.
+### Nemotron 3.5 Super VL
+- Changed 5 files (54 lines added, 6 removed).
+- Added a new database column `ip` (required, default empty text) and an index through a migration.
+- The service counts how many messages that IP sent in the last hour. If the count is 5 or more it throws `RATE_LIMIT_EXCEEDED`.
+- The resolver passes the user's IP to the service.
+- It said itself that two requests at the same time could slip past the limit.
 
-| Criterion | Nemotron | DeepSeek |
+### DeepSeek V4.1 Flash
+- Changed 6 files (62 lines added, 8 removed).
+- Added a new database column `ip_address` (optional) and an index through a migration.
+- The service does the check and the save inside one database transaction with a lock, so two requests at the same time cannot slip past the limit. It throws `RATE_LIMITED` and includes a "retry after" value.
+- The IP check (Zod) was placed in the existing validators file, like the rest of the project.
+- The resolver passes the user's IP to the service.
+
+Neither model changed any GraphQL operation used by the client.
+
+---
+
+## 5. Quality
+
+The pass/fail results are measured. The scores are my own opinion after reading both diffs.
+
+| Check | Nemotron | DeepSeek |
 |---|---|---|
-| `npm run typecheck` (server), my re-run | pass | pass |
-| `npm run build` (server), my re-run | pass | pass |
-| Logic kept in a service, not the resolver | yes | yes |
-| Zod validation inside the service | yes (inline schema in service) | yes (schema in validators file, matches existing layout) |
-| Stable error code added in `utils/errors.ts` | yes (`RATE_LIMIT_EXCEEDED`) | yes (`RATE_LIMITED`) |
-| Migration used, no `synchronize` | yes | yes |
-| Existing GraphQL operations intact | yes | yes |
-| Race-safe limit | **no** (count then save; self-acknowledged) | **yes** (transaction + advisory lock) |
-| Legacy rows handled sensibly | weaker: `NOT NULL DEFAULT ''` puts old rows in an empty-IP bucket | better: nullable column, old rows ignored |
-| Entity matches migration index | no `@Index` on entity | yes |
-| Retry guidance for clients | none | `retryAfterSeconds` (always the full window, so approximate) |
-| Proxy-safe IP | no (`trust proxy` unset) | no (same; flagged it) |
-| Diff size | 54+/6- | 62+/8- |
-| **Overall (1-5)** | **3** | **4** |
+| `npm run typecheck` | Pass | Pass |
+| `npm run build` | Pass | Pass |
+| Logic kept in service, not resolver | Yes | Yes |
+| Input validated with Zod | Yes | Yes |
+| New error code added | Yes | Yes |
+| Used a migration (no `synchronize`) | Yes | Yes |
+| Safe when two requests arrive together | **No** | **Yes** |
+| Old messages handled well | Weaker (empty IP value) | Better (empty/null) |
+| Followed project file layout | Partly | Yes |
+| **My score (out of 5)** | **3** | **4** |
 
-Shared weaknesses: both rely on `req.ip` without configuring `trust proxy` (all users behind a proxy would share one bucket), both fall back to the string `"unknown"`, and neither ran its migration against a database. Both honestly flagged these.
+**Problem found in both:** they use `req.ip` but the server does not have `trust proxy` set. If the app runs behind a proxy, every user could look like the same IP. Both models mentioned this risk in their own summaries. Neither ran the migration on a real database.
 
 ---
 
-## 6. Cost and latency
+## 6. Cost and speed
 
-Source: `opencode stats --models 12 --days 1`. These are per-model totals for today, not per-session; the two free models were otherwise unused today apart from these runs, so the figures are a close proxy but not exact. No screenshots were taken; the text output above is the evidence.
+I got these numbers from `opencode stats`. They are totals for each model for the day, not exact per-run numbers, but those two models were not used for anything else, so they are a close match.
 
-| Metric | Nemotron 3.5 Super VL | DeepSeek V4.1 Flash |
+| | Nemotron | DeepSeek |
 |---|---|---|
-| Wall-clock time | 525 s | **230 s** |
-| Messages / turns | 24 | **13** |
+| Time taken | 525 seconds (about 9 min) | **230 seconds (about 4 min)** |
+| Number of steps (messages) | 24 | **13** |
 | Input tokens | 91.2K | **42.8K** |
 | Output tokens | 6.4K | 7.0K |
-| Cache read tokens | 494.3K | **236.9K** |
-| Cost (USD) | $0.00 | $0.00 |
+| Cost | $0 | $0 |
 
-Both are free, so cost per run is $0. Token and time use is the meaningful efficiency signal: DeepSeek needed about half the turns, input and time. Nemotron produced slightly less output but spent far more effort getting there (it also hit a PowerShell `&&` syntax error and retried).
-
-**Not tested:** a paid model. A planned Claude Sonnet 5.5 run failed before starting with "Insufficient balance" on OpenCode credits, so no paid-tier cost or quality data exists. A frontier-model price comparison would need credits or a direct API key.
+Both are free, so money cost is the same. The real difference is time and tokens: DeepSeek needed about half. Nemotron also made a mistake (used `&&`, which PowerShell does not support) and had to retry.
 
 ---
 
-## 7. Context handling
+## 7. Context
 
-| Observation | Nemotron | DeepSeek |
+- Both models read the files they needed (service, resolver, entity, errors file, migrations folder, and `AGENTS.md`) without any problem.
+- Neither model ran out of context on this small task.
+- Both followed most of the rules from `AGENTS.md`. DeepSeek followed them better (it used the validators file and added the entity index).
+- I did not measure how much of each model's context window was used at the peak, only the total tokens. A bigger task, such as a refactor across many files, would test context much more.
+
+---
+
+## 8. Routing table
+
+| Type of task | Suggested model | Reason |
 |---|---|---|
-| Followed repo rules from `AGENTS.md` | mostly (service layer, migration, Zod); missed the validators-file convention and entity index | yes, including validators-file convention |
-| Forgot or violated a constraint | no hard violation | no |
-| Needed retries or looping | yes (shell syntax error, re-ran checks) | no obvious retries |
-| Context pressure | none observed; total cached context ~0.5M tokens for 24 turns | none observed; ~0.24M tokens for 13 turns |
-
-I did not measure peak context-window usage per session, only the cumulative token counts above. Neither run showed a sign of hitting a context limit. For this small, focused change the context requirement was modest (the service, resolver, entity, errors file, migration folder and `AGENTS.md`), which is why free models of modest size were sufficient.
+| Normal backend feature with clear rules | DeepSeek V4.1 Flash (free) | Passed checks, followed the project style, and was faster |
+| Tasks with images or screenshots | Nemotron 3.5 Super VL (free) | It is a vision model (not tested by me) |
+| Security, payments, risky migrations | Stronger paid model + human review | The free models both missed the proxy issue, and one had a race condition (not tested with a paid model) |
+| Simple reading or explaining code | Any free model | Not tested |
 
 ---
 
-## 8. Routing recommendation
+## 9. Limits of this test
 
-| Task type | Route to | Reason |
-|---|---|---|
-| Scoped backend feature with clear constraints (service, validator, migration) | DeepSeek V4.1 Flash (free) | Passed checks, followed repo conventions, handled concurrency, 2.3x faster than the alternative |
-| Image or screenshot-driven work (UI from mockups) | Nemotron 3.5 Super VL (free) | Only the VL variant is built for vision input; it was not tested on that here, so this is the case where its extra capability would matter |
-| Auth, payments, destructive migrations, security-sensitive code | A stronger paid model, plus human review | Both free models shipped `req.ip` without `trust proxy`; the weaker one shipped a race condition. Not measured here (paid run blocked) |
-| Read-only review or explanation | Cheapest free model | Not tested; no evidence either way |
+- Only one task and one run per model, so results may change if repeated.
+- Only free models were compared; no paid model was tested.
+- My quality scores are personal judgement.
+- Context usage was not measured per session.
 
-**Caveats:** one prompt, one run per model, non-deterministic outputs, a single repo, and the paid tier untested. Quality scores are one reviewer's judgement. Suggested next step: repeat with 2-3 more task types (a frontend change, a bug fix, a refactor) and add a paid Sonnet run once credits or an API key are available, before turning this into a fixed routing policy.
+**Next steps:** try 2 or 3 more tasks (a UI change, a bug fix, a refactor) and add a paid model such as Claude Sonnet if credits become available, then confirm the routing choices.
 
 ---
 
-## Appendix
-- Nemotron: branch `exp/nemotron`, commit `2ae5bbc`, `docs/out-nemotron.diff`, `docs/log-nemotron.txt`
-- DeepSeek: branch `exp/deepseek` (uncommitted), `docs/out-deepseek.diff`
-- Raw run logs show each model's own final summary and its own typecheck/build output.
+## Files and branches
+
+- `exp/nemotron` branch: Nemotron's code, `docs/out-nemotron.diff`, `docs/log-nemotron.txt`
+- `exp/deepseek` branch: DeepSeek's code, `docs/out-deepseek.diff`, `docs/log-deepseek.txt`, the prompt file, and this memo
