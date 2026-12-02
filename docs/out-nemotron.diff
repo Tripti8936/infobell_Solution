@@ -1,0 +1,116 @@
+﻿diff --git a/server/src/database/migrations/1796300000000-AddIpToContactMessages.ts b/server/src/database/migrations/1796300000000-AddIpToContactMessages.ts
+new file mode 100644
+index 0000000..fc3ae7a
+--- /dev/null
++++ b/server/src/database/migrations/1796300000000-AddIpToContactMessages.ts
+@@ -0,0 +1,19 @@
++import type { MigrationInterface, QueryRunner } from "typeorm";
++
++/** Adds an ip column to contact_messages so submitContact can be rate-limited per IP. */
++export class AddIpToContactMessages1796300000000 implements MigrationInterface {
++  name = "AddIpToContactMessages1796300000000";
++
++  public async up(queryRunner: QueryRunner): Promise<void> {
++    await queryRunner.query(`
++      ALTER TABLE contact_messages
++        ADD COLUMN IF NOT EXISTS ip TEXT NOT NULL DEFAULT ''
++    `);
++    await queryRunner.query(`CREATE INDEX IF NOT EXISTS contact_messages_ip_created_at_idx ON contact_messages (ip, created_at)`);
++  }
++
++  public async down(queryRunner: QueryRunner): Promise<void> {
++    await queryRunner.query(`DROP INDEX IF EXISTS contact_messages_ip_created_at_idx`);
++    await queryRunner.query(`ALTER TABLE contact_messages DROP COLUMN IF EXISTS ip`);
++  }
++}
+diff --git a/server/src/entities/ContactMessage.ts b/server/src/entities/ContactMessage.ts
+index 1a5e23c..d18cc4d 100644
+--- a/server/src/entities/ContactMessage.ts
++++ b/server/src/entities/ContactMessage.ts
+@@ -18,6 +18,9 @@ export class ContactMessage {
+   @Column({ type: "text" })
+   message!: string;
+ 
++  @Column({ type: "text", name: "ip" })
++  ip!: string;
++
+   @CreateDateColumn({ name: "created_at", type: "timestamptz" })
+   createdAt!: Date;
+ }
+diff --git a/server/src/graphql/resolvers/ContactResolver.ts b/server/src/graphql/resolvers/ContactResolver.ts
+index e28203f..7cc6fde 100644
+--- a/server/src/graphql/resolvers/ContactResolver.ts
++++ b/server/src/graphql/resolvers/ContactResolver.ts
+@@ -1,12 +1,16 @@
+-import { Arg, Mutation, Resolver } from "type-graphql";
++import { Arg, Ctx, Mutation, Resolver } from "type-graphql";
+ import { contactService } from "../../services/contact.service";
+ import { ContactInput } from "../types/inputs";
++import type { Context } from "../context";
+ 
+ @Resolver()
+ export class ContactResolver {
+   @Mutation(() => Boolean)
+-  async submitContact(@Arg("input", () => ContactInput) input: ContactInput): Promise<boolean> {
+-    await contactService.submit(input);
++  async submitContact(
++    @Arg("input", () => ContactInput) input: ContactInput,
++    @Ctx() context: Context,
++  ): Promise<boolean> {
++    await contactService.submit(input, context.req.ip ?? "unknown");
+     return true;
+   }
+ }
+diff --git a/server/src/services/contact.service.ts b/server/src/services/contact.service.ts
+index 90673dc..13927f2 100644
+--- a/server/src/services/contact.service.ts
++++ b/server/src/services/contact.service.ts
+@@ -1,12 +1,33 @@
+ import { AppDataSource } from "../database/data-source";
+ import { ContactMessage } from "../entities";
++import { MoreThan } from "typeorm";
+ import { parseInput } from "../utils/validation";
++import { appError, ErrorCode } from "../utils/errors";
+ import { contactSchema } from "../validators/contact.validator";
++import { z } from "zod";
++
++const RATE_LIMIT_MAX = 5;
++const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
++
++const submitContactSchema = z.object({
++  input: contactSchema,
++  ip: z.string().min(1, "IP is required"),
++});
+ 
+ export const contactService = {
+-  async submit(rawInput: unknown): Promise<ContactMessage> {
+-    const input = parseInput(contactSchema, rawInput);
++  async submit(rawInput: unknown, ip: string): Promise<ContactMessage> {
++    const { input, ip: clientIp } = parseInput(submitContactSchema, { input: rawInput, ip });
++
+     const repo = AppDataSource.getRepository(ContactMessage);
+-    return repo.save(repo.create(input));
++    const windowStart = new Date(Date.now() - RATE_LIMIT_WINDOW_MS);
++    const count = await repo.count({
++      where: { ip: clientIp, createdAt: MoreThan(windowStart) },
++    });
++
++    if (count >= RATE_LIMIT_MAX) {
++      throw appError("Too many contact submissions. Try again later.", ErrorCode.RATE_LIMIT_EXCEEDED);
++    }
++
++    return repo.save(repo.create({ ...input, ip: clientIp }));
+   },
+ };
+diff --git a/server/src/utils/errors.ts b/server/src/utils/errors.ts
+index 4b8e093..7d670a6 100644
+--- a/server/src/utils/errors.ts
++++ b/server/src/utils/errors.ts
+@@ -7,6 +7,7 @@ export const ErrorCode = {
+   UNAUTHENTICATED: "UNAUTHENTICATED",
+   INVALID_CREDENTIALS: "INVALID_CREDENTIALS",
+   EMAIL_EXISTS: "EMAIL_EXISTS",
++  RATE_LIMIT_EXCEEDED: "RATE_LIMIT_EXCEEDED",
+ } as const;
+ 
+ export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];

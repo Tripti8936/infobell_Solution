@@ -18,6 +18,9 @@ export class ContactMessage {
   @Column({ type: "text" })
   message!: string;
 
+  @Column({ type: "text", name: "ip" })
+  ip!: string;
+
   @CreateDateColumn({ name: "created_at", type: "timestamptz" })
   createdAt!: Date;
 }

@@ -1,0 +1,204 @@
+﻿opencode.exe : [0m
+At C:\nvm4w\nodejs\opencode.ps1:14 char:3
++   & "$basedir/node_modules/opencode-ai/bin/opencode.exe"   $args
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([0m:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+> build · nemotron-3.5-super-vl-free
+[0m
+[0m→ [0mRead server/src/utils/errors.ts
+[0m→ [0mRead client/src/graphql/operations.ts
+[0m✱ [0mGlob "server/src/graphql/resolvers/**/*.ts"[90m 5 matches[0m
+[0m✱ [0mGlob "server/src/**/*.service.ts"[90m 3 matches[0m
+[0m→ [0mRead server/src/graphql/resolvers/ContactResolver.ts
+[0m→ [0mRead server/src/services/contact.service.ts
+[0m→ [0mRead server/src/graphql/resolvers/index.ts
+[0m✱ [0mGlob "server/src/database/migrations/*.ts"[90m 1 match[0m
+[0m→ [0mRead server/src/utils/validation.ts
+[0m→ [0mRead server/src/validators/contact.validator.ts
+[0m→ [0mRead server/src/graphql/context.ts
+[0m✱ [0mGlob "server/src/graphql/typeDefs.ts"[90m 0 matches[0m
+[0m✱ [0mGlob "server/src/entities/*.ts"[90m 8 matches[0m
+[0m→ [0mRead server/src/entities/ContactMessage.ts
+[0m→ [0mRead server/src/graphql/schema.ts
+[0m→ [0mRead server/src/database/migrations/1795996800000-InitialSchema.ts
+[0m→ [0mRead server/src/index.ts
+[0m✱ [0mGlob "server/src/**/*.ts"[90m in server/src · 0 matches[0m
+[0m→ [0mRead server/src
+[0m→ [0mRead server/src/app.ts
+[0m→ [0mRead server/package.json
+[0m→ [0mRead server/src/graphql/resolvers/AuthResolver.ts
+[0m→ [0mRead server/src/graphql/types/inputs.ts
+[0m→ [0mRead server/src/entities/index.ts
+[0m
+[0m# [0mTodos
+[•] Add RATE_LIMIT_EXCEEDED error code to errors.ts
+[ ] Add ip column to ContactMessage entity + migration
+[ ] Add rate-limit logic to contact.service.ts with Zod validation
+[ ] Pass req.ip from ContactResolver to service
+[ ] Run typecheck and build in server/
+[ ] Summarize changes
+[0m
+[0m← [0mEdit server/src/utils/errors.ts
+Index: D:\New folder\infobell-app\server/src/utils/errors.ts
+===================================================================
+--- D:\New folder\infobell-app\server/src/utils/errors.ts
++++ D:\New folder\infobell-app\server/src/utils/errors.ts
+@@ -6,8 +6,9 @@
+   BAD_USER_INPUT: "BAD_USER_INPUT",
+   UNAUTHENTICATED: "UNAUTHENTICATED",
+   INVALID_CREDENTIALS: "INVALID_CREDENTIALS",
+   EMAIL_EXISTS: "EMAIL_EXISTS",
++  RATE_LIMIT_EXCEEDED: "RATE_LIMIT_EXCEEDED",
+ } as const;
+ 
+ export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
+ 
+
+[0m
+[0m← [0mEdit server/src/entities/ContactMessage.ts
+Index: D:\New folder\infobell-app\server/src/entities/ContactMessage.ts
+===================================================================
+--- D:\New folder\infobell-app\server/src/entities/ContactMessage.ts
++++ D:\New folder\infobell-app\server/src/entities/ContactMessage.ts
+@@ -17,7 +17,10 @@
+ 
+   @Column({ type: "text" })
+   message!: string;
+ 
++  @Column({ type: "text", name: "ip" })
++  ip!: string;
++
+   @CreateDateColumn({ name: "created_at", type: "timestamptz" })
+   createdAt!: Date;
+ }
+
+[0m
+[0m← [0mWrite server/src/database/migrations/1796300000000-AddIpToContactMessages.ts
+Wrote file successfully.
+[0m
+[0m← [0mWrite server/src/services/contact.service.ts
+Wrote file successfully.
+[0m
+[0m← [0mEdit server/src/services/contact.service.ts
+Index: D:\New folder\infobell-app\server/src/services/contact.service.ts
+===================================================================
+--- D:\New folder\infobell-app\server/src/services/contact.service.ts
++++ D:\New folder\infobell-app\server/src/services/contact.service.ts
+@@ -3,9 +3,9 @@
+ import { MoreThan } from "typeorm";
+ import { parseInput } from "../utils/validation";
+ import { appError, ErrorCode } from "../utils/errors";
+ import { contactSchema } from "../validators/contact.validator";
+-import type { z } from "zod";
++import { z } from "zod";
+ 
+ const RATE_LIMIT_MAX = 5;
+ const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
+ 
+
+[0m
+[0m← [0mEdit server/src/graphql/resolvers/ContactResolver.ts
+Index: D:\New folder\infobell-app\server/src/graphql/resolvers/ContactResolver.ts
+===================================================================
+--- D:\New folder\infobell-app\server/src/graphql/resolvers/ContactResolver.ts
++++ D:\New folder\infobell-app\server/src/graphql/resolvers/ContactResolver.ts
+@@ -1,12 +1,16 @@
+-import { Arg, Mutation, Resolver } from "type-graphql";
++import { Arg, Ctx, Mutation, Resolver } from "type-graphql";
+ import { contactService } from "../../services/contact.service";
+ import { ContactInput } from "../types/inputs";
++import type { Context } from "../context";
+ 
+ @Resolver()
+ export class ContactResolver {
+   @Mutation(() => Boolean)
+-  async submitContact(@Arg("input", () => ContactInput) input: ContactInput): Promise<boolean> {
+-    await contactService.submit(input);
++  async submitContact(
++    @Arg("input", () => ContactInput) input: ContactInput,
++    @Ctx() context: Context,
++  ): Promise<boolean> {
++    await contactService.submit(input, context.req.ip);
+     return true;
+   }
+ }
+
+[0m
+[0m# [0mTodos
+[✓] Add RATE_LIMIT_EXCEEDED error code to errors.ts
+[✓] Add ip column to ContactMessage entity + migration
+[✓] Add rate-limit logic to contact.service.ts with Zod validation
+[✓] Pass req.ip from ContactResolver to service
+[•] Run typecheck and build in server/
+[ ] Summarize changes
+[0m
+[0m$ [0mnpm run typecheck
+> infobell-server@1.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+src/graphql/resolvers/ContactResolver.ts(13,40): error TS2345: Argument of type 'string | undefined' is not assignable 
+to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+[0m
+[0m← [0mEdit server/src/graphql/resolvers/ContactResolver.ts
+Index: D:\New folder\infobell-app\server/src/graphql/resolvers/ContactResolver.ts
+===================================================================
+--- D:\New folder\infobell-app\server/src/graphql/resolvers/ContactResolver.ts
++++ D:\New folder\infobell-app\server/src/graphql/resolvers/ContactResolver.ts
+@@ -9,8 +9,8 @@
+   async submitContact(
+     @Arg("input", () => ContactInput) input: ContactInput,
+     @Ctx() context: Context,
+   ): Promise<boolean> {
+-    await contactService.submit(input, context.req.ip);
++    await contactService.submit(input, context.req.ip ?? "unknown");
+     return true;
+   }
+ }
+
+[0m
+[0m$ [0mnpm run typecheck && npm run build
+At line:1 char:19
++ npm run typecheck && npm run build
++                   ~~
+The token '&&' is not a valid statement separator in this version.
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : InvalidEndOfLine
+[0m
+[0m$ [0mnpm run typecheck; if ($?) { npm run build }
+> infobell-server@1.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> infobell-server@1.0.0 build
+> npm run clean && tsc -p tsconfig.json
+
+
+> infobell-server@1.0.0 clean
+> node -e "require('fs').rmSync('dist',{recursive:true,force:true})"
+[0m
+[0m✱ [0mGrep "contactService\.submit"[90m in server · 1 match[0m
+[0m
+[0m# [0mTodos
+[✓] Add RATE_LIMIT_EXCEEDED error code to errors.ts
+[✓] Add ip column to ContactMessage entity + migration
+[✓] Add rate-limit logic to contact.service.ts with Zod validation
+[✓] Pass req.ip from ContactResolver to service
+[✓] Run typecheck and build in server/
+[✓] Summarize changes
+[0m
+Done. `npm run typecheck` and `npm run build` in `server/` both pass.
+
+**Files changed**
+- `server/src/utils/errors.ts` — added `RATE_LIMIT_EXCEEDED` error code
+- `server/src/entities/ContactMessage.ts` — added `ip` column
+- `server/src/database/migrations/1796300000000-AddIpToContactMessages.ts` — new migration adding `ip` column + index (no `synchronize`)
+- `server/src/services/contact.service.ts` — rate limit: max 5 submissions per IP per hour, counted from `contact_messages.created_at`; throws `appError(..., ErrorCode.RATE_LIMIT_EXCEEDED)`; input + IP validated with Zod inside the service
+- `server/src/graphql/resolvers/ContactResolver.ts` — passes `ctx.req.ip` to the service; GraphQL operation unchanged (`submitContact(input): Boolean`)
+
+**Design choice:** logic stays in the service (not resolver), persisted via the existing `contact_messages` table with a migration-added `ip` column; client GraphQL operations untouched.
+
+**Unsure about:** count-then-save isn't atomic, so concurrent requests from the same IP could slightly exceed 5; `req.ip` reliability behind a proxy (no `trust proxy` configured); all-`"unknown"` fallback buckets proxy-less requests together.
+ELAPSED_SECONDS=525
